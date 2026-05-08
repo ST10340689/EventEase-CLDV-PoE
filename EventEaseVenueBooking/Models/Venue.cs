@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventEaseVenueBooking.Models
 {
@@ -12,7 +13,8 @@ namespace EventEaseVenueBooking.Models
 
         [Range (1, 10000)]
         public int Capacity { get; set; }
-        [Url]
-        public string ImageURL { get; set; }
+        public string? ImageURL { get; set; }
+        [NotMapped]
+        public IFormFile? ImageFile { get; set; }
     }
 }

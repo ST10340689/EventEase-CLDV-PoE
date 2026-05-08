@@ -47,6 +47,12 @@
                 <a asp-action="Details" asp-route-id="@item.VenueId">Details</a> |
                 <a asp-action="Delete" asp-route-id="@item.VenueId">Delete</a>
             </td>
+                <td>
+                    <img src="@item.ImageURL"
+                         width="150"
+                         height="100"
+                         style="object-fit:cover;" />
+                </td>
         </tr>
 }
     </tbody>

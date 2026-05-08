@@ -1,22 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using EventEaseVenueBooking.Data;
+using EventEaseVenueBooking.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using EventEaseVenueBooking.Data;
-using EventEaseVenueBooking.Models;
+using System;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Configuration;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
 
 namespace EventEaseVenueBooking.Controllers
 {
     public class VenuesController : Controller
     {
         private readonly EventEaseVenueBookingContext _context;
+        private readonly IConfiguration _configuration;
 
-        public VenuesController(EventEaseVenueBookingContext context)
+        public VenuesController(EventEaseVenueBookingContext context,
+                                IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         // GET: Venues
@@ -54,14 +64,47 @@ namespace EventEaseVenueBooking.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("VenueId,VenueName,Location,Capacity,ImageURL")] Venue venue)
+        public async Task<IActionResult> Create(Venue venue)
         {
             if (ModelState.IsValid)
             {
+
+                // Azure Blob Storage setup
+                string connectionString = _configuration["AzureBlobStorage:ConnectionString"];
+                string containerName = _configuration["AzureBlobStorage:ContainerName"];
+
+                BlobContainerClient containerClient =
+                    new BlobContainerClient(connectionString, containerName);
+
+                await containerClient.CreateIfNotExistsAsync();
+
+                // Upload image
+                if (venue.ImageFile != null)
+                {
+                    string fileName = Guid.NewGuid().ToString() +
+                                      Path.GetExtension(venue.ImageFile.FileName);
+
+                    BlobClient blobClient = containerClient.GetBlobClient(fileName);
+
+                    using (var stream = venue.ImageFile.OpenReadStream())
+                    {
+                        await blobClient.UploadAsync(stream,
+                            new BlobHttpHeaders
+                            {
+                                ContentType = venue.ImageFile.ContentType
+                            });
+                    }
+
+                    // Save image URL to database
+                    venue.ImageURL = blobClient.Uri.ToString();
+                }
+
                 _context.Add(venue);
                 await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(venue);
         }
 
@@ -140,12 +183,23 @@ namespace EventEaseVenueBooking.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var venue = await _context.Venue.FindAsync(id);
+
+            bool hasBookings = await _context.Booking.AnyAsync(b => b.VenueId == id);
+
+            if (hasBookings)
+            {
+                TempData["ErrorMessage"] = "Cannot delete venue because it has active bookings.";
+                return RedirectToAction(nameof(Index));
+            }
+
             if (venue != null)
             {
                 _context.Venue.Remove(venue);
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Venue deleted successfully.";
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 

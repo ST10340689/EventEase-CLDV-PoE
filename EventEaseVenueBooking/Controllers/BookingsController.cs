@@ -55,33 +55,35 @@ namespace EventEaseVenueBooking.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("BookingId,EventId,VenueId,StartDate,EndDate")] Booking booking)
         {
-            // Validating dates of bookings
+            // Validate dates
             if (booking.StartDate >= booking.EndDate)
             {
-                ModelState.AddModelError("", "End date must be after start date.");
+                TempData["ErrorMessage"] = "End date must be after start date.";
                 return View(booking);
             }
 
-            // Checks for overlapping bookings
-            bool isConflict = await _context.Booking.AnyAsync(b => b.VenueId == booking.VenueId &&
-                               ((booking.StartDate >= b.StartDate && booking.StartDate < b.EndDate) ||
-                                (booking.EndDate > b.StartDate && booking.EndDate <= b.EndDate) ||
-                                (booking.StartDate <= b.StartDate && booking.EndDate >= b.EndDate))); // covers fully overlapping
+            // Check for booking conflicts
+            bool isConflict = await _context.Booking.AnyAsync(b =>
+                b.VenueId == booking.VenueId &&
+                ((booking.StartDate >= b.StartDate && booking.StartDate < b.EndDate) ||
+                 (booking.EndDate > b.StartDate && booking.EndDate <= b.EndDate) ||
+                 (booking.StartDate <= b.StartDate && booking.EndDate >= b.EndDate)));
 
             if (isConflict)
             {
-                ModelState.AddModelError("", "This venue is already booked for the selected dates.");
+                TempData["ErrorMessage"] = "This venue is already booked for the selected dates.";
                 return View(booking);
             }
 
-            // Set BookingDate automatically
             booking.BookingDate = DateTime.Now;
 
-            // Save booking if ModelState is valid
             if (ModelState.IsValid)
             {
                 _context.Add(booking);
                 await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Booking created successfully.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -89,8 +91,8 @@ namespace EventEaseVenueBooking.Controllers
         }
 
 
-// GET: Bookings/Edit/5
-public async Task<IActionResult> Edit(int? id)
+        // GET: Bookings/Edit/5
+        public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
             {

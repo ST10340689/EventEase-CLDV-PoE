@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventEaseVenueBooking.Models
 {
@@ -9,8 +10,11 @@ namespace EventEaseVenueBooking.Models
             [Required]
             public string EventName { get; set; }
             
-            public DateTime EventDate { get; set; }
+            public DateTime EventDate { get; set; } 
             [Required]
             public string Description { get; set; }
-        }
+            public string? ImageURL { get; set; }
+            [NotMapped]
+            public IFormFile? ImageFile { get; set; }
     }
+}

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventEaseVenueBooking.Migrations
 {
     [DbContext(typeof(EventEaseVenueBookingContext))]
-    [Migration("20260314134810_InitialCreate")]
+    [Migration("20260508144857_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -53,6 +53,47 @@ namespace EventEaseVenueBooking.Migrations
                     b.ToTable("Booking");
                 });
 
+            modelBuilder.Entity("EventEaseVenueBooking.Models.BookingDetailsView", b =>
+                {
+                    b.Property<DateTime>("BookingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EventDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EventName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VenueName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("BookingDetailsView", (string)null);
+                });
+
             modelBuilder.Entity("EventEaseVenueBooking.Models.Event", b =>
                 {
                     b.Property<int>("EventId")
@@ -72,6 +113,12 @@ namespace EventEaseVenueBooking.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ImageURL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VenueId")
+                        .HasColumnType("int");
+
                     b.HasKey("EventId");
 
                     b.ToTable("Event");
@@ -89,7 +136,6 @@ namespace EventEaseVenueBooking.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ImageURL")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Location")

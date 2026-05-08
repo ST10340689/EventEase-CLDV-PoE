@@ -7,17 +7,29 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using EventEaseVenueBooking.Data;
 using EventEaseVenueBooking.Models;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using System.IO;
 
 namespace EventEaseVenueBooking.Controllers
 {
     public class EventsController : Controller
     {
         private readonly EventEaseVenueBookingContext _context;
+        private readonly IConfiguration _configuration;
 
-        public EventsController(EventEaseVenueBookingContext context)
+        public EventsController(EventEaseVenueBookingContext context,
+                                IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
+
+        private bool EventExists(int id)
+        {
+            return _context.Event.Any(e => e.EventId == id);
+        }
+
 
         // GET: Events
         public async Task<IActionResult> Index()
@@ -54,30 +66,46 @@ namespace EventEaseVenueBooking.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("EventId,EventName,EventDate,Description")] Event @event)
+        public async Task<IActionResult> Create(Event @event)
         {
             if (ModelState.IsValid)
             {
+                // Azure Blob setup
+                string connectionString = _configuration["AzureBlobStorage:ConnectionString"];
+                string containerName = _configuration["AzureBlobStorage:ContainerName"];
+
+                BlobContainerClient containerClient =
+                    new BlobContainerClient(connectionString, containerName);
+
+                await containerClient.CreateIfNotExistsAsync();
+
+                // Upload image if exists
+                if (@event.ImageFile != null)
+                {
+                    string fileName = Guid.NewGuid().ToString() +
+                                      Path.GetExtension(@event.ImageFile.FileName);
+
+                    BlobClient blobClient = containerClient.GetBlobClient(fileName);
+
+                    using (var stream = @event.ImageFile.OpenReadStream())
+                    {
+                        await blobClient.UploadAsync(stream,
+                            new BlobHttpHeaders
+                            {
+                                ContentType = @event.ImageFile.ContentType
+                            });
+                    }
+
+                    // Save URL
+                    @event.ImageURL = blobClient.Uri.ToString();
+                }
+
                 _context.Add(@event);
                 await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
-            return View(@event);
-        }
 
-        // GET: Events/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var @event = await _context.Event.FindAsync(id);
-            if (@event == null)
-            {
-                return NotFound();
-            }
             return View(@event);
         }
 
@@ -139,19 +167,25 @@ namespace EventEaseVenueBooking.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var @event = await _context.Event.FindAsync(id);
-            if (@event != null)
+            var eventItem = await _context.Event.FindAsync(id);
+
+            bool hasBookings = await _context.Booking.AnyAsync(b => b.EventId == id);
+
+            if (hasBookings)
             {
-                _context.Event.Remove(@event);
+                TempData["ErrorMessage"] = "Cannot delete this event because it has active bookings.";
+                return RedirectToAction(nameof(Index));
             }
 
-            await _context.SaveChangesAsync();
+            if (eventItem != null)
+            {
+                _context.Event.Remove(eventItem);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Event deleted successfully.";
+            }
+
             return RedirectToAction(nameof(Index));
         }
-
-        private bool EventExists(int id)
-        {
-            return _context.Event.Any(e => e.EventId == id);
-        }
     }
+
 }
