@@ -47,6 +47,8 @@ namespace EventEaseVenueBooking.Controllers
         // GET: Bookings/Create
         public IActionResult Create()
         {
+            ViewBag.EventId = new SelectList(_context.Event, "EventId", "EventName");
+            ViewBag.VenueId = new SelectList(_context.Venue, "VenueId", "VenueName");
             return View();
         }
 

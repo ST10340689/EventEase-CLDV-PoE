@@ -61,14 +61,7 @@ namespace EventEaseVenueBooking.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("EventDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EventName")
@@ -110,12 +103,34 @@ namespace EventEaseVenueBooking.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("EventTypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageURL")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EventId");
 
+                    b.HasIndex("EventTypeId");
+
                     b.ToTable("Event");
+                });
+
+            modelBuilder.Entity("EventEaseVenueBooking.Models.EventType", b =>
+                {
+                    b.Property<int>("EventTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EventTypeId"));
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EventTypeId");
+
+                    b.ToTable("EventType");
                 });
 
             modelBuilder.Entity("EventEaseVenueBooking.Models.Venue", b =>
@@ -132,6 +147,9 @@ namespace EventEaseVenueBooking.Migrations
                     b.Property<string>("ImageURL")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -143,6 +161,15 @@ namespace EventEaseVenueBooking.Migrations
                     b.HasKey("VenueId");
 
                     b.ToTable("Venue");
+                });
+
+            modelBuilder.Entity("EventEaseVenueBooking.Models.Event", b =>
+                {
+                    b.HasOne("EventEaseVenueBooking.Models.EventType", "EventType")
+                        .WithMany()
+                        .HasForeignKey("EventTypeId");
+
+                    b.Navigation("EventType");
                 });
 #pragma warning restore 612, 618
         }

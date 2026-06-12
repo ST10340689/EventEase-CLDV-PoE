@@ -3,11 +3,34 @@
 <h1>Booking Details</h1>
 
 <form method="get">
-    <p>
-        Search:
-        <input type="text" name="searchString" />
-        <input type="submit" value="Search" class="btn btn-primary" />
-    </p>
+
+    <input type="text"
+           name="searchString"
+           placeholder="Booking ID or Event Name" />
+
+    <select name="eventType">
+        <option value="">All Event Types</option>
+        <option>Conference</option>
+        <option>Wedding</option>
+        <option>Concert</option>
+        <option>Corporate</option>
+        <option>Private Function</option>
+    </select>
+
+    <input type="date" name="startDate" />
+
+    <input type="date" name="endDate" />
+
+    <select name="availability">
+        <option value="">All Venues</option>
+        <option value="true">Available</option>
+        <option value="false">Unavailable</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+        Filter
+    </button>
+
 </form>
 
 <table class="table">

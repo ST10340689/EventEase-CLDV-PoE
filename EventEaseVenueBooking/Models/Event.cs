@@ -16,5 +16,7 @@ namespace EventEaseVenueBooking.Models
             public string? ImageURL { get; set; }
             [NotMapped]
             public IFormFile? ImageFile { get; set; }
+            public int? EventTypeId { get; set; }
+            public EventType? EventType { get; set; }
     }
 }

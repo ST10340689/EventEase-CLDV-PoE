@@ -14,12 +14,15 @@ namespace EventEaseVenueBooking.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string searchString)
+        public async Task<IActionResult> Index(
+    string searchString,
+    string eventType,
+    DateTime? startDate,
+    DateTime? endDate,
+    bool? availability)
         {
-            var bookings = from b in _context.BookingDetailsView
-                           select b;
+            var bookings = _context.BookingDetailsView.AsQueryable();
 
-            // Search by BookingId or EventName
             if (!string.IsNullOrEmpty(searchString))
             {
                 bookings = bookings.Where(b =>
@@ -27,7 +30,31 @@ namespace EventEaseVenueBooking.Controllers
                     b.EventName.Contains(searchString));
             }
 
-            return View("~/Views/BookingDetails/Index.cshtml", await bookings.ToListAsync());
+            if (!string.IsNullOrEmpty(eventType))
+            {
+                bookings = bookings.Where(b =>
+                    b.EventType == eventType);
+            }
+
+            if (startDate.HasValue)
+            {
+                bookings = bookings.Where(b =>
+                    b.StartDate >= startDate.Value);
+            }
+
+            if (endDate.HasValue)
+            {
+                bookings = bookings.Where(b =>
+                    b.EndDate <= endDate.Value);
+            }
+
+            if (availability.HasValue)
+            {
+                bookings = bookings.Where(b =>
+                    b.IsAvailable == availability.Value);
+            }
+
+            return View(await bookings.ToListAsync());
         }
     }
 }

@@ -13,8 +13,10 @@ namespace EventEaseVenueBooking.Models
 
         [Range (1, 10000)]
         public int Capacity { get; set; }
+        public bool IsAvailable { get; set; } = true;
         public string? ImageURL { get; set; }
         [NotMapped]
         public IFormFile? ImageFile { get; set; }
+
     }
 }

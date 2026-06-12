@@ -58,6 +58,7 @@ namespace EventEaseVenueBooking.Controllers
         // GET: Events/Create
         public IActionResult Create()
         {
+            ViewBag.EventTypeId = new SelectList(_context.EventType, "EventTypeId", "TypeName");
             return View();
         }
 
@@ -106,6 +107,7 @@ namespace EventEaseVenueBooking.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            ViewBag.EventTypeId = new SelectList(_context.EventType, "EventTypeId", "TypeName", @event.EventTypeId);
             return View(@event);
         }
 

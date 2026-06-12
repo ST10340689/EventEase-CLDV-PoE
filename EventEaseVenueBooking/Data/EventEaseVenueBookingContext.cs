@@ -14,6 +14,7 @@ namespace EventEaseVenueBooking.Data
         {
         }
 
+        public DbSet<EventType> EventType { get; set; }
         public DbSet<EventEaseVenueBooking.Models.Venue> Venue { get; set; } = default!;
         public DbSet<EventEaseVenueBooking.Models.Booking> Booking { get; set; } = default!;
         public DbSet<EventEaseVenueBooking.Models.Event> Event { get; set; } = default!;
